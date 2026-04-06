@@ -23,14 +23,14 @@ flowchart LR
   go --> db
 ```
 
-## Kurulum (Docker - Onerilen)
+## Kurulum (Docker - Önerilen)
 ```bash
 docker-compose up -d --build
 sleep 30
 curl http://localhost:3000/api/v1/users
 ```
 
-Not: Eger `8080` portu doluysa Go servisini farkli host portundan acmak icin:
+Not: Eğer `8080` portu doluysa Go servisini farklı host portundan açmak için:
 ```bash
 GO_PORT=8081 docker compose up -d --build
 ```
@@ -56,33 +56,33 @@ go run main.go
 ## Environment Variables
 ### nestjs-service/.env.example
 - `PORT`: Servis portu (`3000`)
-- `DATABASE_URL`: PostgreSQL baglanti adresi
-- `JWT_SECRET`: JWT imzalama sirri
-- `JWT_EXPIRES_IN`: Token omru (`1h`)
-- `GO_WEBHOOK_URL`: Go webhook endpoint'i
+- `DATABASE_URL`: PostgreSQL bağlantı adresi
+- `JWT_SECRET`: JWT imzalama sırrı
+- `JWT_EXPIRES_IN`: Token ömrü (`1h`)
+- `GO_WEBHOOK_URL`: Go webhook endpoint’i
 - `WEBHOOK_SECRET`: Webhook HMAC secret
 
 ### go-service/.env.example
 - `PORT`: Servis portu (`8080`)
-- `DATABASE_URL`: PostgreSQL baglanti adresi
-- `API_KEY`: `X-API-Key` dogrulama anahtari
-- `WEBHOOK_SECRET`: NestJS ile ortak webhook dogrulama secret'i
+- `DATABASE_URL`: PostgreSQL bağlantı adresi
+- `API_KEY`: `X-API-Key` doğrulama anahtarı
+- `WEBHOOK_SECRET`: NestJS ile ortak webhook doğrulama secret’ı
 
 ## API Endpoints
 ### NestJS REST
-| Method | Path | Aciklama |
+| Method | Path | Açıklama |
 |---|---|---|
-| POST | `/api/v1/auth/register` | JWT kayit |
+| POST | `/api/v1/auth/register` | JWT kayıt |
 | POST | `/api/v1/auth/login` | JWT login |
-| POST | `/api/v1/users` | Kullanici olustur |
-| GET | `/api/v1/users` | Kullanici listele |
-| GET | `/api/v1/users/:id` | Kullanici getir |
-| PATCH | `/api/v1/users/:id` | Kullanici guncelle |
-| DELETE | `/api/v1/users/:id` | Kullanici sil |
-| POST | `/api/v1/events` | Event olustur (JWT) |
+| POST | `/api/v1/users` | Kullanıcı oluştur |
+| GET | `/api/v1/users` | Kullanıcı listele |
+| GET | `/api/v1/users/:id` | Kullanıcı getir |
+| PATCH | `/api/v1/users/:id` | Kullanıcı güncelle |
+| DELETE | `/api/v1/users/:id` | Kullanıcı sil |
+| POST | `/api/v1/events` | Event oluştur (JWT) |
 | GET | `/api/v1/events` | Event listele (page/filter/sort) |
 | GET | `/api/v1/events/:id` | Event getir |
-| PATCH | `/api/v1/events/:id` | Event guncelle |
+| PATCH | `/api/v1/events/:id` | Event güncelle |
 | DELETE | `/api/v1/events/:id` | Event sil (JWT) |
 
 Swagger: `http://localhost:3000/api-docs`
@@ -101,16 +101,16 @@ Swagger: `http://localhost:3000/api-docs`
   - `User.joinedEvents`
 
 ### Go REST
-| Method | Path | Aciklama |
+| Method | Path | Açıklama |
 |---|---|---|
 | POST | `/api/v1/webhooks/events` | NestJS event webhook receiver (HMAC) |
 | GET | `/api/v1/notifications` | Son webhook bildirimleri (API key + rate limit) |
-| GET | `/api/v1/analytics/popular` | Top 5 populer event |
-| GET | `/api/v1/analytics/categories` | Kategori bazli event sayisi |
-| GET | `/api/v1/analytics/weekly` | Son 7 gunluk katilim |
+| GET | `/api/v1/analytics/popular` | Top 5 popüler event |
+| GET | `/api/v1/analytics/categories` | Kategori bazlı event sayısı |
+| GET | `/api/v1/analytics/weekly` | Son 7 günlük katılım |
 
 ## Error Format (RFC 7807)
-Her iki serviste hatalar su formatta doner:
+Her iki serviste hatalar şu formatta döner:
 ```json
 {
   "type": "https://httpstatuses.com/409",
@@ -121,14 +121,14 @@ Her iki serviste hatalar su formatta doner:
 }
 ```
 
-## N+1 Onleme Notu
-GraphQL nested alanlari icin DataLoader kullanilir:
+## N+1 Önleme Notu
+GraphQL nested alanları için DataLoader kullanılır:
 - `participantsByEventLoader`
 - `joinedEventsByUserLoader`
 
-Prisma query loglari aktif (`PrismaService log: query/info/warn/error`), nested sorgularda batch erisim dogrulanabilir.
+Prisma query logları aktif (`PrismaService log: query/info/warn/error`), nested sorgularda batch erişim doğrulanabilir.
 
-## Ornek curl
+## Örnek curl
 ```bash
 curl -X POST http://localhost:3000/api/v1/auth/register \
   -H "Content-Type: application/json" \
@@ -141,4 +141,4 @@ curl -X GET http://localhost:8080/api/v1/analytics/popular \
 ```
 
 ## requests.http
-Tum zorunlu gorevler icin ornekler root `requests.http` dosyasinda yer alir.
+Tüm zorunlu görevler için örnekler root `requests.http` dosyasında yer alır.

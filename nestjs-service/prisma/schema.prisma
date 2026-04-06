@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int                @id @default(autoincrement())
+  name        String
+  email       String             @unique
+  password    String
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  participations EventParticipant[]
+}
+
+model Event {
+  id              Int                @id @default(autoincrement())
+  title           String
+  description     String
+  category        String
+  city            String
+  date            DateTime
+  maxParticipants Int
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  participations  EventParticipant[]
+}
+
+model EventParticipant {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  eventId   Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  eventType String   @map("event_type")
+  payload   Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}

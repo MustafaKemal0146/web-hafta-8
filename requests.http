@@ -1,0 +1,233 @@
+### CampusConnect — Test İstekleri
+
+### ========== Değişkenler ==========
+@nestjs = http://localhost:3000
+@go = http://localhost:8080
+@apiKey = test-api-key-change-me
+@token = REPLACE_WITH_JWT
+
+### ========== G1 User CRUD ==========
+### G1.1 — Yeni kullanıcı oluştur
+POST {{nestjs}}/api/v1/users
+Content-Type: application/json
+
+{
+  "name": "Ali Yilmaz",
+  "email": "ali@test.com",
+  "password": "123456"
+}
+
+### G1.2 — Duplicate email (409)
+POST {{nestjs}}/api/v1/users
+Content-Type: application/json
+
+{
+  "name": "Ali 2",
+  "email": "ali@test.com",
+  "password": "123456"
+}
+
+### G1.3 — Kullanıcı listesi
+GET {{nestjs}}/api/v1/users
+
+### G1.4 — Olmayan kullanıcı (404)
+GET {{nestjs}}/api/v1/users/99999
+
+### ========== G2 Event CRUD + Filtering ==========
+### G2.1 — Event listesi pagination
+GET {{nestjs}}/api/v1/events?page=1&limit=5
+
+### G2.2 — Event filter
+GET {{nestjs}}/api/v1/events?category=tech&city=istanbul
+
+### G2.3 — Event sort
+GET {{nestjs}}/api/v1/events?sort=date&order=desc
+
+### ========== G8 JWT Auth ==========
+### G8.1 — Register
+POST {{nestjs}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@mail.com",
+  "password": "password123"
+}
+
+### G8.2 — Login
+POST {{nestjs}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@mail.com",
+  "password": "password123"
+}
+
+### G8.3 — JWT olmadan protected endpoint (401)
+POST {{nestjs}}/api/v1/events
+Content-Type: application/json
+
+{
+  "title": "Unauthorized Event",
+  "description": "Test",
+  "category": "tech",
+  "city": "Istanbul",
+  "date": "2026-07-01",
+  "maxParticipants": 30
+}
+
+### G8.4 — JWT ile event oluştur
+POST {{nestjs}}/api/v1/events
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Authorized Event",
+  "description": "Test",
+  "category": "tech",
+  "city": "Istanbul",
+  "date": "2026-07-01",
+  "maxParticipants": 30
+}
+
+### ========== G3 GraphQL ==========
+### G3.1 — events query
+POST {{nestjs}}/graphql
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+query {
+  events {
+    id
+    title
+    category
+    city
+    date
+  }
+}
+
+### G3.2 — nested participants query (G4 N+1)
+POST {{nestjs}}/graphql
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+query {
+  event(id: 1) {
+    id
+    title
+    participants {
+      id
+      name
+      email
+    }
+  }
+}
+
+### G3.3 — joinEvent mutation
+POST {{nestjs}}/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+mutation JoinEvent($eventId: ID!) {
+  joinEvent(eventId: $eventId) {
+    id
+    title
+  }
+}
+
+{
+  "eventId": "1"
+}
+
+### G3.4 — leaveEvent mutation
+POST {{nestjs}}/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+mutation LeaveEvent($eventId: ID!) {
+  leaveEvent(eventId: $eventId)
+}
+
+{
+  "eventId": "1"
+}
+
+### G3.5 — myEvents
+POST {{nestjs}}/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-REQUEST-TYPE: GraphQL
+
+query {
+  myEvents {
+    id
+    title
+    date
+  }
+}
+
+### ========== G5 Webhook + Notification ==========
+### G5.1 — Manual webhook
+POST {{go}}/api/v1/webhooks/events
+Content-Type: application/json
+X-Webhook-Signature: sha256=REPLACE_WITH_SIGNATURE
+
+{
+  "event": "event.created",
+  "data": {
+    "id": 1,
+    "title": "Docker Workshop",
+    "date": "2026-07-15"
+  }
+}
+
+### G5.2 — Notifications list
+GET {{go}}/api/v1/notifications
+X-API-Key: {{apiKey}}
+
+### ========== G6 Analytics ==========
+### G6.1 — Popular
+GET {{go}}/api/v1/analytics/popular
+X-API-Key: {{apiKey}}
+
+### G6.2 — Categories
+GET {{go}}/api/v1/analytics/categories
+X-API-Key: {{apiKey}}
+
+### G6.3 — Weekly
+GET {{go}}/api/v1/analytics/weekly
+X-API-Key: {{apiKey}}
+
+### ========== G7 API Key + Rate Limit ==========
+### G7.1 — API key yok (401)
+GET {{go}}/api/v1/notifications
+
+### G7.2 — Hatalı API key (401)
+GET {{go}}/api/v1/notifications
+X-API-Key: wrong-key
+
+### G7.3 — Doğru API key (200)
+GET {{go}}/api/v1/notifications
+X-API-Key: {{apiKey}}
+
+### G7.4 — Rate limit testi (429 beklenir)
+GET {{go}}/api/v1/analytics/popular
+X-API-Key: {{apiKey}}
+
+### ========== G9 Error Handling ==========
+### G9.1 — NestJS 404 örneği
+GET {{nestjs}}/api/v1/users/123456
+
+### G9.2 — Go 404 örneği
+GET {{go}}/api/v1/not-found
+X-API-Key: {{apiKey}}
+
+### ========== G10 Docs ==========
+### G10.1 — Swagger UI endpoint kontrol
+GET {{nestjs}}/api-docs
+
+### ========== G11 Docker ==========
+### G11.1 — Docker sonrası users endpoint smoke test
+GET {{nestjs}}/api/v1/users
